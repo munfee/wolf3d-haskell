@@ -1,0 +1,33 @@
+{
+  "name": "Haskell (GHCup + HLS)",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "target": "dev",
+    "args": {
+      "USERNAME": "worker",
+      "USER_UID": "1000",
+      "USER_GID": "1000"
+    }
+  },
+  "workspaceFolder": "/workspace",
+  "mounts": [
+    "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached",
+    "source=haskell_cabal_store,target=/home/worker/.cabal/store,type=volume",
+    "source=haskell_ghcup,target=/home/worker/.ghcup,type=volume"
+  ],
+  "remoteUser": "worker",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "haskell.haskell",
+        "streetsidesoftware.code-spell-checker"
+      ],
+      "settings": {
+        "haskell.manageHLS": "PATH",
+        "haskell.formattingProvider": "fourmolu",
+        "editor.formatOnSave": true
+      }
+    }
+  },
+  "postCreateCommand": "ghc --version && haskell-language-server-wrapper --version && cabal --version"
+}

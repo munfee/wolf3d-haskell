@@ -1,0 +1,6 @@
+data
+*.bmp
+*.txt
+dist-newstyle
+runtime
+.DS-Store
