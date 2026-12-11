@@ -1,5 +1,3 @@
-{-# LANGUAGE NamedFieldPuns #-}
-
 module Wolf3D.RayCast where
 
 import Data.Vector (Vector)
@@ -66,7 +64,8 @@ rayCast level@GameLevel {geo, levelWidth} pos dir@(dirX, dirY) = V.generate _SCR
     processRayResult :: RayResult -> DrawContent
     processRayResult (RayResult (mapX, mapY) dist plane) =
       let i = mapY * fromIntegral levelWidth + mapX
-          tile = geo !! i
+          tile = geo V.! i
+          sHeight :: Double
           sHeight = fromIntegral _SCREEN_HEIGHT
           lineHeight = sHeight / dist
           drawStart = max 0 $ (-lineHeight) / 2 + sHeight / 2
@@ -119,5 +118,5 @@ castRay GameLevel {geo, levelWidth} (posX, posY) (rayDirX, rayDirY) = trace' (ma
             isSolid :: MapVector -> Bool
             isSolid (mapX'', mapY'') =
               let i = mapY'' * fromIntegral levelWidth + mapX''
-                  tile = geo !! i -- TODO: Vector !!
+                  tile = geo V.! i
                in tile == Wall || tile == Door -- TODO: Review wall later

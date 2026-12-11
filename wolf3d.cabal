@@ -12,17 +12,20 @@ flag production
 
 common warnings
   ghc-options:
-    -Wx-partial
-    -- -Wunused-packages
-    -Wall
-    -Wcompat
-    -Widentities
-    -Wredundant-constraints
-    -Wpartial-fields
-    -Wmissing-deriving-strategies
-    -Woperator-whitespace
-    -fshow-warning-groups
+    -Weverything
+    -- REMOVE
+    -Wno-unused-packages
+    -Wno-safe
+    -Wno-missing-role-annotations
+    -Wno-missing-export-lists
+    -Wno-missing-import-lists
+    -Wno-implicit-prelude
+    -Wno-missing-safe-haskell-mode
+    -Wno-missing-kind-signatures
+    -Wno-all-missed-specialisations
+    -Wno-unsafe
     -Werror
+    -Wwarn=missed-specialisations
 
   default-language: GHC2024
 
@@ -33,7 +36,8 @@ library wolf3d-core
     Wolf3D.Data,
     Wolf3D.MapLoader,
     Wolf3D.RayCast,
-    Wolf3D.DebugRender
+    Wolf3D.DebugRender,
+    Wolf3D.Palette
 
   hs-source-dirs: src
 

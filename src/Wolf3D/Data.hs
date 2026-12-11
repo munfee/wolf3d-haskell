@@ -1,11 +1,11 @@
-{-# LANGUAGE DerivingStrategies #-}
-
 module Wolf3D.Data where
 
+import Data.Vector qualified as V
+import Data.Vector.Generic qualified as G
 import Data.Word (Word16)
 import Wolf3D.MapLoader
 
---------------
+---------------------------------------------------------------------
 
 data Facing = North | East | South | West deriving stock (Show, Eq)
 
@@ -52,8 +52,8 @@ data ObjectTile
   deriving stock (Show, Eq)
 
 data GameLevel = GameLevel
-  { geo :: [GeoTile],
-    objects :: [ObjectTile],
+  { geo :: V.Vector GeoTile,
+    objects :: V.Vector ObjectTile,
     levelWidth :: Word16
   }
   deriving stock (Show)
@@ -117,15 +117,15 @@ instance Tile ObjectTile where
       inRanges ranges x =
         any (\(lo, hi) -> x >= lo && x <= hi) ranges
 
-------------------
+---------------------------------------------------------------------
 
 loadLevel :: Int -> IO GameLevel
 loadLevel l = hydrateLevel <$> decodeMap l
   where
     hydrateLevel :: DecodedMap -> GameLevel
     hydrateLevel DecodedMap {plane0 = p0, plane1 = p1, width = w} =
-      let geo' = map wordToTile p0
-          objects' = map wordToTile p1
+      let geo' = V.map wordToTile $ G.convert p0
+          objects' = V.map wordToTile $ G.convert p1
        in GameLevel {geo = geo', objects = objects', levelWidth = w}
 
 -- playerStart :: DecodedMap -> PlayerStart

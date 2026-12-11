@@ -1,0 +1,10 @@
+packages: .
+package *
+  optimization: 2
+  ghc-options: +RTS -A32m -RTS
+
+jobs: 4
+semaphore: True
+
+
+index-state: 2026-12-01T00:00:00Z

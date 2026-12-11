@@ -1,9 +1,7 @@
-{-# LANGUAGE NamedFieldPuns #-}
 {-# LANGUAGE RecordWildCards #-}
 
 module Wolf3D.DebugRender where
 
-import Data.List (find)
 import Data.Vector qualified as V
 import Data.Word (Word8)
 import Foreign.C (CInt)
@@ -43,7 +41,7 @@ data PlayerSpawn = PlayerSpawn
 
 renderMapToAscii :: GameLevel -> String
 renderMapToAscii GameLevel {geo = g, objects = o, levelWidth = w} =
-  let planes = zip g o
+  let planes = zip (V.toList g) (V.toList o)
    in unlines $ chunk $ map chooseTile planes
   where
     chooseTile :: (GeoTile, ObjectTile) -> Char
@@ -109,7 +107,7 @@ renderMapToAscii GameLevel {geo = g, objects = o, levelWidth = w} =
        in chunk' : chunk xs
 
 geoColorMap :: GameLevel -> V.Vector (Rectangle CInt, V4 Word8)
-geoColorMap GameLevel {geo, levelWidth} = V.imap setRect $ V.fromList geo
+geoColorMap GameLevel {geo, levelWidth} = V.imap setRect geo
   where
     _MAP_SIZE = fromIntegral levelWidth
 
@@ -121,22 +119,27 @@ geoColorMap GameLevel {geo, levelWidth} = V.imap setRect $ V.fromList geo
        in (rectangle, tileToColor tile)
 
 playerCoord :: GameLevel -> Maybe PlayerSpawn
-playerCoord GameLevel {objects, levelWidth} = find (isPlayer . fst) (zip objects [0 ..]) >>= setPlayer
+playerCoord GameLevel {objects, levelWidth} = do
+  idx <- V.findIndex isPlayer objects
+  setPlayer (objects V.! idx) idx
   where
     isPlayer (Player _) = True
     isPlayer _ = False
 
-    setPlayer (Player (PlayerStart facing), idx) =
-      let x = fromIntegral $ idx `mod` levelWidth
-          y = fromIntegral $ idx `div` levelWidth
+    setPlayer :: ObjectTile -> Int -> Maybe PlayerSpawn
+    setPlayer (Player (PlayerStart facing)) idx =
+      let x = idx `mod` fromIntegral levelWidth
+          y = idx `div` fromIntegral levelWidth
           tilePosition = V2 x y
        in pure PlayerSpawn {..}
-    setPlayer _ = Nothing
+    setPlayer _ _ = Nothing
 
 playerArrow :: PlayerSpawn -> (Body, Arrow)
 playerArrow = setPosition
   where
     _TILE_CENTER = _TILE_SIZE `div` 2
+
+    _ARROW_LENGTH :: CInt
     _ARROW_LENGTH = 6
 
     setPosition :: PlayerSpawn -> (Body, Arrow)

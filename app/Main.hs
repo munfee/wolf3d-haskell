@@ -71,4 +71,7 @@ render renderer idx DrawContent {..} = do
 
 shadeColor :: Brightness -> V4 Word8 -> V4 Word8
 shadeColor Bright color = color
-shadeColor Shaded (V4 r g b a) = let half c = (c `div` 2) in V4 (half r) (half g) (half b) a
+shadeColor Shaded (V4 r g b a) = V4 (half r) (half g) (half b) a
+  where
+    half :: Word8 -> Word8
+    half = (`div` 2)
